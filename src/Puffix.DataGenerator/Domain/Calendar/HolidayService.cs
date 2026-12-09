@@ -1,12 +1,14 @@
 ﻿using DataGenerator.Domain.Calendar.Models;
 using DataGenerator.Infra;
 using Microsoft.Extensions.Configuration;
+using Puffix.Rest;
 
 namespace DataGenerator.Domain.Calendar;
 
-public class HolidayService(IConfiguration configuration, IHolidayApiHttpRepository holidayApiHttpRepository) : IHolidayService
+public class HolidayService(IConfiguration configuration, IHolidayApiHttpRepository holidayApiHttpRepository, IHolidayApiToken holidayApiToken) : IHolidayService
 {
     private readonly IHolidayApiHttpRepository holidayApiHttpRepository = holidayApiHttpRepository;
+    private readonly IHolidayApiToken holidayApiToken = holidayApiToken;
 
     private readonly Lazy<string> holidayServiceUriLazy = new(() =>
     {
@@ -37,8 +39,17 @@ public class HolidayService(IConfiguration configuration, IHolidayApiHttpReposit
 
     public async Task<IEnumerable<Holiday>> GetHolidays(int year)
     {
-        IDictionary<string, string> queryParameters = new Dictionary<string, string>();
-        IHolidayApiQueryInformation queryInformation = holidayApiHttpRepository.BuildUnauthenticatedQuery(HttpMethod.Get, holidayServiceUri, $"{year}.json", queryParameters, string.Empty);
+        IQueryContent queryContent = EmptyContent.CreateNew();
+
+        string queryPath = $"{year}.json";
+        IHolidayApiQueryInformation queryInformation = holidayApiHttpRepository.BuildQuery(
+            holidayApiToken,
+            HttpMethod.Get,
+            IHolidayApiQueryInformation.EmptyHeaders,
+            holidayServiceUri,
+            queryPath,
+            IHolidayApiQueryInformation.EmptyQueryParameters,
+            queryContent);
 
         Dictionary<string, string> result = await holidayApiHttpRepository.HttpJsonAsync<Dictionary<string, string>>(queryInformation);
         return ConvertHolidays(result);

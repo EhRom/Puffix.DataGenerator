@@ -13,7 +13,7 @@ on:
 
 env:
   DOTNET_VERSION: '11.0.x'
-  PACKAGE_VERSION: 11.0.0
+  PACKAGE_VERSION: 11.1.1
   APP_NAME: Puffix.DataGenerator
 
 jobs:

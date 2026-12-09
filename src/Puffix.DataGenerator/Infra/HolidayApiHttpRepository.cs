@@ -6,25 +6,15 @@ public class HolidayApiHttpRepository(IHttpClientFactory httpClientFactory) :
     RestHttpRepository<IHolidayApiQueryInformation, IHolidayApiToken>(httpClientFactory),
     IHolidayApiHttpRepository
 {
-    public override IHolidayApiQueryInformation BuildUnauthenticatedQuery(HttpMethod httpMethod, string apiUri, string queryPath, IDictionary<string, string> queryParameters, string queryContent)
+    protected override string? HttpClientName => GetType().AssemblyQualifiedName ?? string.Empty;
+
+    public IHolidayApiQueryInformation BuildQuery(HttpMethod httpMethod, IDictionary<string, IEnumerable<string>> headers, string apiUri, string queryPath, IDictionary<string, string> queryParameters, IQueryContent queryContent)
     {
-        IDictionary<string, IEnumerable<string>> headers = new Dictionary<string, IEnumerable<string>>();
-        return HolidayApiQueryInformation.CreateNewUnauthenticatedQuery(httpMethod, headers, apiUri, queryPath, queryParameters, queryContent);
+        return HolidayApiQueryInformation.CreateNewQuery(default, httpMethod, headers, apiUri, queryPath, queryParameters, queryContent);
     }
 
-    public override IHolidayApiQueryInformation BuildUnauthenticatedQuery(HttpMethod httpMethod, IDictionary<string, IEnumerable<string>> headers, string apiUri, string queryPath, IDictionary<string, string> queryParameters, string queryContent)
+    public override IHolidayApiQueryInformation BuildQuery(IHolidayApiToken token, HttpMethod httpMethod, IDictionary<string, IEnumerable<string>> headers, string apiUri, string queryPath, IDictionary<string, string> queryParameters, IQueryContent queryContent)
     {
-        return HolidayApiQueryInformation.CreateNewUnauthenticatedQuery(httpMethod, headers, apiUri, queryPath, queryParameters, queryContent);
-    }
-
-    public override IHolidayApiQueryInformation BuildAuthenticatedQuery(IHolidayApiToken token, HttpMethod httpMethod, string apiUri, string queryPath, IDictionary<string, string> queryParameters, string queryContent)
-    {
-        IDictionary<string, IEnumerable<string>> headers = new Dictionary<string, IEnumerable<string>>();
-        return HolidayApiQueryInformation.CreateNewAuthenticatedQuery(token, httpMethod, headers, apiUri, queryPath, queryParameters, queryContent);
-    }
-
-    public override IHolidayApiQueryInformation BuildAuthenticatedQuery(IHolidayApiToken token, HttpMethod httpMethod, IDictionary<string, IEnumerable<string>> headers, string apiUri, string queryPath, IDictionary<string, string> queryParameters, string queryContent)
-    {
-        return HolidayApiQueryInformation.CreateNewAuthenticatedQuery(token, httpMethod, headers, apiUri, queryPath, queryParameters, queryContent);
+        return HolidayApiQueryInformation.CreateNewQuery(token, httpMethod, headers, apiUri, queryPath, queryParameters, queryContent);
     }
 }

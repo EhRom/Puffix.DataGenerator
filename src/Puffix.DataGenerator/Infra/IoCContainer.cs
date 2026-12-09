@@ -75,5 +75,4 @@ internal class IoCContainer : IIoCContainerWithConfiguration
                 yield return new NamedParameter(parameter.Name, parameter.Value);
         }
     }
-
 }
